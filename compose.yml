@@ -1,0 +1,31 @@
+# Headless Android emulator for Paseo, Persistent and other app QA from WSL.
+# Never run it alongside the windows-dev VM: WSL's memory is shared with Paseo.
+#   docker compose -f /development/android-vm/compose.yml up -d --build
+#   adb connect 127.0.0.1:5555
+#   docker compose -f /development/android-vm/compose.yml stop
+name: android-vm
+services:
+  emulator:
+    build: .
+    image: android-vm:api37-playstore
+    container_name: android-vm
+    devices:
+      - /dev/kvm
+    # Limits carried over from the previous VM: 6.5 GiB hard cap with no swap and
+    # 768 PIDs. Two guest cores but four host CPUs, because SwiftShader rendering
+    # competes with KVM and a 2-CPU quota caused SystemUI boot ANRs.
+    mem_limit: 6656m
+    memswap_limit: 6656m
+    cpus: 4
+    pids_limit: 768
+    ports:
+      - 127.0.0.1:5555:5556
+    volumes:
+      - avd:/avd
+      # Stable adb key: the emulator trusts it at boot, so outside adb clients using
+      # ADB_VENDOR_KEYS=~/.local/share/android-vm/adb/adbkey are authorized too.
+      - ${HOME}/.local/share/android-vm/adb:/keys
+    restart: "no"
+    stop_grace_period: 1m
+volumes:
+  avd:
