@@ -2,6 +2,8 @@
 
 A shared Android emulator for app QA from WSL: the Paseo Android app, Persistent and others. It runs API 37 with Google Play (x86_64) under WSL's nested KVM, with SwiftShader software graphics and no display server. The image was built on 2026-11-10 with command-line tools 16111833 and emulator 37.2.13 (`sdkmanager` installs the current stable emulator, so a rebuild may pick a newer one).
 
+**Prefer the physical test phone.** Since 2026-11-25, app QA uses the dedicated test phone (a Pixel 5 on the home network; see `~/.claude/guides/home-devices.md` for its address and ADB connection). This VM is kept only as a fallback for work the phone cannot do; start it only then.
+
 ## Start, connect, stop
 
 ```bash
