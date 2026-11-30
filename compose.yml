@@ -1,5 +1,5 @@
-# Headless Android emulator for Paseo, Persistent and other app QA from WSL.
-# Never run it alongside the windows-dev VM: WSL's memory is shared with Paseo.
+# Headless Android emulator for Persistent and other app QA from WSL.
+# Never run it alongside the windows-dev VM: WSL's memory is shared with every agent.
 #   docker compose -f /development/android-vm/compose.yml up -d --build
 #   adb connect 127.0.0.1:5555
 #   docker compose -f /development/android-vm/compose.yml stop

@@ -1,6 +1,6 @@
 # Android VM (headless emulator in WSL)
 
-A shared Android emulator for app QA from WSL: the Paseo Android app, Persistent and others. It runs API 37 with Google Play (x86_64) under WSL's nested KVM, with SwiftShader software graphics and no display server. The image was built on 2026-11-10 with command-line tools 16111833 and emulator 37.2.13 (`sdkmanager` installs the current stable emulator, so a rebuild may pick a newer one).
+A shared Android emulator for app QA from WSL: Persistent and other apps. It runs API 37 with Google Play (x86_64) under WSL's nested KVM, with SwiftShader software graphics and no display server. The image was built on 2026-11-10 with command-line tools 16111833 and emulator 37.2.13 (`sdkmanager` installs the current stable emulator, so a rebuild may pick a newer one).
 
 **Prefer the physical test phone.** Since 2026-11-25, app QA uses the dedicated test phone (a Pixel 5 on the home network; see `~/.claude/guides/home-devices.md` for its address and ADB connection). This VM is kept only as a fallback for work the phone cannot do; start it only then.
 
@@ -14,7 +14,7 @@ docker compose -f /development/android-vm/compose.yml stop
 
 `adb` is installed in the container, so `docker exec android-vm adb ...` needs nothing on the host. Tools outside the container can `adb connect 127.0.0.1:5555` (bound to loopback only) when they use the shared key: `ADB_VENDOR_KEYS=~/.local/share/android-vm/adb/adbkey`, or mount that directory read-only into a build container and point the variable at it. Google Play images ignore `-skip-adb-auth`, and an untrusted client shows as `unauthorized`.
 
-**Never run this alongside the `windows-dev` VM** (`/development/windows-build-tools/vm`). WSL's memory is shared with Paseo and every agent, and the two VMs together would exhaust it. Stop one before starting the other.
+**Never run this alongside the `windows-dev` VM** (`/development/windows-build-tools/vm`). WSL's memory is shared with every agent, and the two VMs together would exhaust it. Stop one before starting the other.
 
 ## What is retained
 
@@ -31,7 +31,7 @@ The adb key in `~/.local/share/android-vm/adb` (directory mode 700) is created o
 ## Gotchas
 
 - `sys.boot_completed=1` does not mean the UI is ready. A cold boot can still show a SystemUI "isn't responding" dialog while it settles; wait, close it once, and do not count it as an app regression.
-- Inside the emulator, `10.0.2.2` is the android-vm container, not WSL. `adb reverse` tunnels to wherever its adb server runs, so `docker exec android-vm adb reverse` reaches the container, not WSL. For WSL services (Metro, a Paseo daemon), run adb in WSL or a `--network host` container, `adb connect 127.0.0.1:5555`, then `adb reverse tcp:<port> tcp:<port>` from there.
+- Inside the emulator, `10.0.2.2` is the android-vm container, not WSL. `adb reverse` tunnels to wherever its adb server runs, so `docker exec android-vm adb reverse` reaches the container, not WSL. For WSL services (such as Metro), run adb in WSL or a `--network host` container, `adb connect 127.0.0.1:5555`, then `adb reverse tcp:<port> tcp:<port>` from there.
 - `adb install` from `docker exec` cannot see host paths. `docker cp` the APK into the container's `/tmp` first, then install from there.
 - `uiautomator dump` can fail and leave an older XML file behind. Use a new filename each time and require fresh, nonempty output.
 - Require a nonempty PNG before trusting `adb exec-out screencap -p` output.
