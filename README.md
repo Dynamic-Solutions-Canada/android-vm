@@ -14,7 +14,7 @@ docker compose -f /development/android-vm/compose.yml stop
 
 `adb` is installed in the container, so `docker exec android-vm adb ...` needs nothing on the host. Tools outside the container can `adb connect 127.0.0.1:5555` (bound to loopback only) when they use the shared key: `ADB_VENDOR_KEYS=~/.local/share/android-vm/adb/adbkey`, or mount that directory read-only into a build container and point the variable at it. Google Play images ignore `-skip-adb-auth`, and an untrusted client shows as `unauthorized`.
 
-**Never run this alongside the `windows-dev` VM** (`/development/windows-build-tools/vm`). WSL's memory is shared with every agent, and the two VMs together would exhaust it. Stop one before starting the other.
+WSL's memory is shared with every agent, so check `free -m` before starting it and stop it when done. The Windows test VMs (`/development/windows-build-tools/vm`) run on the Proxmox server since December 11, 2026, so they no longer compete with it for WSL's memory.
 
 ## What is retained
 
