@@ -1,8 +1,5 @@
-# Headless Android emulator for Persistent and other app QA from WSL.
-# WSL's memory is shared with every agent: check free -m first and stop it when done.
-#   docker compose -f /development/android-vm/compose.yml up -d --build
-#   adb connect 127.0.0.1:5555
-#   docker compose -f /development/android-vm/compose.yml stop
+# Headless Android emulator for Persistent and other app QA. It runs inside the `android` VM on the
+# Proxmox server, not in WSL; README.md has the commands to start the VM and to update this file there.
 name: android-vm
 services:
   emulator:
@@ -11,21 +8,22 @@ services:
     container_name: android-vm
     devices:
       - /dev/kvm
-    # Limits carried over from the previous VM: 6.5 GiB hard cap with no swap and
-    # 768 PIDs. Two guest cores but four host CPUs, because SwiftShader rendering
-    # competes with KVM and a 2-CPU quota caused SystemUI boot ANRs.
-    mem_limit: 6656m
-    memswap_limit: 6656m
-    cpus: 4
-    pids_limit: 768
+    # The VM has 12 GiB and 8 cores to itself. The cap leaves the VM enough to stay reachable if the
+    # emulator runs away; software rendering (SwiftShader) may use every core.
+    mem_limit: 10g
+    memswap_limit: 10g
+    pids_limit: 2048
+    # The VM's firewall (guest-setup.sh) lets only the Proxmox host, where the SSH tunnel comes out,
+    # reach this port.
     ports:
-      - 127.0.0.1:5555:5556
+      - 5555:5556
     volumes:
       - avd:/avd
       # Stable adb key: the emulator trusts it at boot, so outside adb clients using
       # ADB_VENDOR_KEYS=~/.local/share/android-vm/adb/adbkey are authorized too.
       - ${HOME}/.local/share/android-vm/adb:/keys
-    restart: "no"
+    # Starts and stops with the VM.
+    restart: always
     stop_grace_period: 1m
 volumes:
   avd:

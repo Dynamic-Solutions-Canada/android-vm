@@ -1,5 +1,5 @@
 # Headless Android emulator (API 37, Google Play, x86_64) for app QA from WSL.
-# Uses WSL's nested KVM and SwiftShader software graphics; no display server.
+# Uses nested KVM in the `android` VM on Proxmox and SwiftShader software graphics; no display server.
 FROM eclipse-temurin:21-jre-noble
 
 ARG CMDLINE_TOOLS=16111833
